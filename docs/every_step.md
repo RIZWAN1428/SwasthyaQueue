@@ -124,4 +124,15 @@ main:app -> in the file main.py run the object called app.
 Now we build one file, for likekeeping http details in one file in springboot app so that other file not even know the ocr service even exist.
 first we decide the shape of reply. for this we write dto and in this we use record, which is java 17 's short way of write read only data class.like one line give all the filds, costructor, getters.The names match the JSON the Python service returns, so Jackson fills it in automatically, the same way @RequestBody fills request DTOs.
 Now we will tie up all together.......so gonna build repository and service, for when staff uppload a file, the app should check that patient belong to their hospital, check the file is acceptable , save the file and read it with ocr.......and if ocr fails , upload must not be lost.
-
+now all test done for ocr...
+We will implement the rag implementation, so currently the issue is, there are full extracted text from pdf but quetsion like what was hemglobin, and search in keywords will need like....3 steps(CES) :- Chunk: - Means convert text into smaller pieces, about pragraph each, Embed:- turn each chunk or pieces into numbers. now chunk with similar meaning will get similar number, Search :- Turn the question into numbers too, find the closest chunks in postgres using pgvector.
+now pull the pgvector16 , so that it has pgvector and databse too.
+Now we rebuild the app, then will rebuild the demo hospital and some dummy staff values.
+Now...we start building rag pipeline....first convert text into chunks......then chunks intonumbers and store in postgres with pg vector, then convert the questions into numbers too and then find the closest chunks.
+we install one sentence transformer models, which runs on cpu. also install psycopg2-binary by which python talks to postgres directly.
+Now will create the table to store chunks and vectors. in the table, some content are like that....vector(384) is a pgvector's column type and each row holds exactly 384 numbers, matching the model.....then document_id link back to the uploaded file, so we can say this answer came from page 2 of this report.
+hospital_id and patient_id copies from document so search can be filter by patient and tenant without joining. chunk_index, the order of this piece in the original text, so results can be shown in order.
+we create this table manually not through hibernate, because hibernate doesn't understand vector(384). the ocr service writes to it directly with psycopg2.
+The index we created after table means, "find chunks where hospital_id=1 AND patient_id=5" without an index, postgres will read every row in table to find matches.With an index, it jumps straight to the matching rows, like looking up a word in a book's index instead of reading every page.
+Now will write the chunking and embedding logic.
+Now create try_rag.py to test rag.

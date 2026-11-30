@@ -1,5 +1,7 @@
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.concurrency import run_in_threadpool
+from pydantic import BaseModel
+from rag import embed_and_store, search
 
 from extract import extract_pages
 
@@ -34,4 +36,28 @@ async def extract(file: UploadFile = File(...)):
 
     return {"filename": name, "pages": pages}
 
+class EmbedRequest(BaseModel):
+    document_id: int
+    hospital_id: int
+    patient_id: int
+    text: str
 
+class SearchRequest(BaseModel):
+    hospital_id: int
+    patient_id: int
+    question: str
+    top_k: int = 3
+
+@app.post("/embed")
+async def embed(req: EmbedRequest):
+    count = await run_in_threadpool(
+        embed_and_store, req.document_id, req.hospital_id, req.patient_id, req.text
+    )
+    return {"document_id": req.document_id, "chunks_stored":count}
+
+@app.post("/search")
+async def search_docs(req: SearchRequest):
+    results = await run_in_threadpool(
+        search, req.hospital_id, req.patient_id, req.question, req.top_k
+    )
+    return {"question": req.question, "results": results}
