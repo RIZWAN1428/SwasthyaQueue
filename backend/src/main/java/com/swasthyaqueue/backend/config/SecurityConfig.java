@@ -45,6 +45,7 @@ public class SecurityConfig {
         http.csrf(csrf -> csrf.disable())
             .cors(cors -> cors.configurationSource(corsConfigurationSource()))
             .authorizeHttpRequests(auth -> auth
+                .requestMatchers("/error").permitAll()
                 .requestMatchers("/api/staff/login").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/queue-tokens/department/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/departments").hasAnyRole("STAFF", "ADMIN")
