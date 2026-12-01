@@ -13,3 +13,4 @@ frontend/dist/
 # Python (OCR service)
 ocr-service/.venv/
 __pycache__/
+ocr-service/.env

@@ -137,3 +137,4 @@ The index we created after table means, "find chunks where hospital_id=1 AND pat
 Now will write the chunking and embedding logic.
 Now create try_rag.py to test rag.
 now add the embed function in spring boot, for calling embed in ocrclient.java file.
+Now will build the generate file to implement last part, means generation....where question with chunks(which we get from document) will send to single prompt and will get the output.
