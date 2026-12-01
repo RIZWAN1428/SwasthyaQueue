@@ -117,4 +117,16 @@ public class DocumentService {
         return ocrClient.search(hospitalId, patientId, question);
     }
 
+    public Map<String, Object> askQuestion(Long patientId, String question){
+        //Get hospital id from jwt token
+        Long hospitalId = CurrentUser.getHospitalId();
+
+        //Checks patient belongs to this hospital
+        patientRepository.findById(patientId)
+                    .filter(p -> p.getHospitalId().equals(hospitalId))
+                    .orElseThrow(() -> new IllegalArgumentException("No patient found with id: " + patientId));
+
+        return ocrClient.ask(hospitalId, patientId, question);
+    }
+
 }

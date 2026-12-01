@@ -138,3 +138,6 @@ Now will write the chunking and embedding logic.
 Now create try_rag.py to test rag.
 now add the embed function in spring boot, for calling embed in ocrclient.java file.
 Now will build the generate file to implement last part, means generation....where question with chunks(which we get from document) will send to single prompt and will get the output.
+for that we built generated.py so that , we format llm response and get answer. and also then we implement in main.py with ask api....check with try generated and aslo with questions of multiple question. then we check with uvicorn in ocs by complete checking python working fine.
+then we implement in springboot, the ocrclient, service and controlller. then test with postman work fine.
+

@@ -2,6 +2,7 @@ from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel
 from rag import embed_and_store, search
+from generate import answer
 
 from extract import extract_pages
 
@@ -61,3 +62,14 @@ async def search_docs(req: SearchRequest):
         search, req.hospital_id, req.patient_id, req.question, req.top_k
     )
     return {"question": req.question, "results": results}
+
+class AskRequest(BaseModel):
+    hospital_id: int
+    patient_id: int
+    question: str
+
+@app.post("/ask")
+async def ask(req: AskRequest):
+    chunks = await run_in_threadpool(search, req.hospital_id, req.patient_id, req.question)
+    reply = await run_in_threadpool(answer, req.question, chunks)
+    return {"question": req.question, "answer": reply, "sources": chunks}

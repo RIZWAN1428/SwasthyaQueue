@@ -41,6 +41,11 @@ public class DocumentController {
         );
     }
 
+    @GetMapping("/ask")
+    public Map<String, Object> ask(@PathVariable Long patientId, @RequestParam String question){
+        return  documentService.askQuestion(patientId, question);
+    }
+
 
     
 }

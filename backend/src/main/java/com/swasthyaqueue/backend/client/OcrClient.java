@@ -104,4 +104,23 @@ public class OcrClient {
             }
         }
 
+        public Map<String, Object> ask(Long hospitalId, Long patientId, String question){
+            Map<String, Object> body = Map.of(
+                "hospital_id", hospitalId,
+                "patient_id", patientId,
+                "question", question
+            );
+
+            try{
+                return restClient.post()
+                        .uri("/ask")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .body(body)
+                        .retrieve()
+                        .body(Map.class);
+            } catch (RestClientException e){
+                throw new IllegalArgumentException("The document assistant is not available right now.", e);
+            }
+        }
+
 }
