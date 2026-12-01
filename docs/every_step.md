@@ -136,3 +136,4 @@ we create this table manually not through hibernate, because hibernate doesn't u
 The index we created after table means, "find chunks where hospital_id=1 AND patient_id=5" without an index, postgres will read every row in table to find matches.With an index, it jumps straight to the matching rows, like looking up a word in a book's index instead of reading every page.
 Now will write the chunking and embedding logic.
 Now create try_rag.py to test rag.
+now add the embed function in spring boot, for calling embed in ocrclient.java file.

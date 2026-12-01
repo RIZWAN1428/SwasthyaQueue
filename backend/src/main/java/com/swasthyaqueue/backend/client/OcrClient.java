@@ -1,6 +1,8 @@
 package com.swasthyaqueue.backend.client;
 
 import java.time.Duration;
+import java.util.List;
+import java.util.Map;
 
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.MediaType;
@@ -57,4 +59,49 @@ public class OcrClient {
                     throw new IllegalStateException("The document reader is not available right now.", e);
             }
         }
+
+        public int embed(Long documentId, Long hospitalId, Long patientId, String  text){
+            Map<String, Object> body = Map.of(
+                "document_id", documentId,
+                "hospital_id", hospitalId,
+                "patient_id", patientId,
+                "text", text
+            );
+
+            try{
+                Map<?, ?> result = restClient.post()
+                        .uri("/embed")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .body(body)
+                        .retrieve()
+                        .body(Map.class);
+                
+                return result != null ? ((Number) result.get("chunks_stored")).intValue() : 0;
+            } catch (RestClientException e){
+                throw new IllegalStateException("Could not embed the document.", e);
+            }
+        }
+
+        public List<Map<String, Object>> search(Long hospitalId, Long patientId, String question){
+            Map<String, Object> body = Map.of(
+                "hospital_id", hospitalId,
+                "patient_id", patientId,
+                "question", question
+            );
+
+            try{
+                Map<?, ?> result = restClient.post()
+                            .uri("/search")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .body(body)
+                            .retrieve()
+                            .body(Map.class);
+
+                return result != null ? (List<Map<String, Object>>) result.get("results") : List.of();
+
+            }catch (RestClientException e) {
+                throw new IllegalStateException("Search is not available right now.", e);
+            }
+        }
+
 }

@@ -1,7 +1,11 @@
 package com.swasthyaqueue.backend.controller;
 
 import org.springframework.http.MediaType;
+
+import java.util.Map;
+
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -27,7 +31,15 @@ public class DocumentController {
         return DocumentResponse.from(documentService.upload(patientId, file));
     }
 
-    
+    @GetMapping("/search")
+    public Map<String, Object> search(@PathVariable Long patientId, @RequestParam String question){
+
+        return Map.of(
+        "patientId", patientId,
+        "question", question,
+        "results", documentService.searchDocuments(patientId, question)
+        );
+    }
 
 
     

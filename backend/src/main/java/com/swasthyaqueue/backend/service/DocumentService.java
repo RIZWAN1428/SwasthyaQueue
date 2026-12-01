@@ -2,6 +2,8 @@ package com.swasthyaqueue.backend.service;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Map;
+
 import org.slf4j.Logger;
 
 import org.slf4j.LoggerFactory;
@@ -57,6 +59,7 @@ public class DocumentService {
         try {
             OcrResult result = ocrClient.extract(fileName, data);
             document.markExtracted(joinPages(result), averageConfidence(result));
+            ocrClient.embed(document.getId(), hosptitalId, patient.getId(), document.getExtractedText());
         } catch (RuntimeException e) {
             log.warn("OCR failed for document {}", document.getId(), e);
             document.markFailed();
@@ -102,6 +105,16 @@ public class DocumentService {
     private double averageConfidence(OcrResult  result){
         return result.pages().stream().mapToDouble(OcrResult.Page::confidence).average().orElse(0.0);
     
+    }
+
+    public List<Map<String, Object>> searchDocuments(Long patientId, String question){
+        Long hospitalId = CurrentUser.getHospitalId();
+
+        patientRepository.findById(patientId)
+                .filter(p -> p.getHospitalId(). equals(hospitalId))
+                .orElseThrow(() -> new IllegalArgumentException("No patient found with id: " + patientId));
+
+        return ocrClient.search(hospitalId, patientId, question);
     }
 
 }
