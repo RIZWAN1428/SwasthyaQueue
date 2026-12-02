@@ -1,12 +1,12 @@
 import { Component, OnInit, signal } from '@angular/core';
 import { Department, DepartmentResponse } from '../../services/department';
 import { FormControl, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { QueueToken } from '../../services/queue-token';
 
 @Component({
   selector: 'app-create-token',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, RouterLink],
   templateUrl: './create-token.html',
   styleUrl: './create-token.scss',
 })

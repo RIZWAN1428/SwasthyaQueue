@@ -140,4 +140,8 @@ now add the embed function in spring boot, for calling embed in ocrclient.java f
 Now will build the generate file to implement last part, means generation....where question with chunks(which we get from document) will send to single prompt and will get the output.
 for that we built generated.py so that , we format llm response and get answer. and also then we implement in main.py with ask api....check with try generated and aslo with questions of multiple question. then we check with uvicorn in ocs by complete checking python working fine.
 then we implement in springboot, the ocrclient, service and controlller. then test with postman work fine.
+now work on frontend...build a service to talk to backend.......then create patient document pages...then component and html file...we use FormsModule (not ReactiveFormsModule) — because for the question input we're using simple (ngModel) two-way binding. The question is just a single text field, no need for the full reactive form machinery. we design, html and css and now we do app routes after that we will add in nav links. The problem is: Documents needs a patientId in the URL, but from the nav bar we don't have one yet. So this link should go to a "pick a patient" step first.
+
+
+
 
