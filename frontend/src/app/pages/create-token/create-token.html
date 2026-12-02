@@ -26,6 +26,11 @@
 
       <button type="submit" class="btn-primary">Issue Token & Check In</button>
     </form>
+    <div class="alt-action">
+      <a [routerLink]="['/documents', patiendId]" class="btn-secondary">
+        📄 Upload Documents
+      </a>
+    </div>
 
     @if (errorMessage) {
       <div class="error-banner">

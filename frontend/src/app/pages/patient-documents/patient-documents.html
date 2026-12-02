@@ -1,0 +1,51 @@
+<div class="form-page">
+  <div class="form-card">
+    <div class="form-card-header">
+      <span class="card-icon">📄</span>
+      <div>
+        <h1>Patient Documents</h1>
+        <p>Upload medical reports and ask questions about them</p>
+      </div>
+    </div>
+
+    <!-- Upload Section -->
+    <div class="section">
+      <h2 class="section-title">Upload Document</h2>
+      <div class="form-field">
+        <label for="fileInput">Select a PDF or image file</label>
+        <input id="fileInput" type="file" accept=".pdf,.png,.jpg,.jpeg" (change)="onFileSelected($event)" />
+      </div>
+      <!-- button stays disabled until a file is picked, and while upload is in progress. Same pattern for the Ask button. -->
+      <button class="btn-primary" (click)="uploadFile()" [disabled]="!selectedFile || uploading()">
+        {{ uploading() ? 'Uploading...' : 'Upload & Extract Text' }}
+      </button>
+
+      @if (uploadMessage()) {
+        <div class="success-banner">{{ uploadMessage() }}</div>
+      }
+      @if (uploadError()) {
+        <div class="error-banner"><span>⚠️</span> {{ uploadError() }}</div>
+      }
+    </div>
+
+    <!-- Q&A Section -->
+    <div class="section">
+      <h2 class="section-title">Ask a Question</h2>
+      <p class="section-subtitle">Ask anything about this patient's uploaded documents</p>
+      <div class="form-field">
+        <label for="question">Your question</label>
+        <input id="question" type="text" [(ngModel)]="question" placeholder="e.g. What is the hemoglobin level?" />
+      </div>
+      <button class="btn-primary" (click)="askQuestion()" [disabled]="!question.trim() || asking()">
+        {{ asking() ? 'Thinking...' : 'Ask' }}
+      </button>
+
+      @if (answer()) {
+        <div class="answer-box">
+          <h3>Answer</h3>
+          <p>{{ answer() }}</p>
+        </div>
+      }
+    </div>
+  </div>
+</div>

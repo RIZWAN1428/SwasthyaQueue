@@ -9,6 +9,7 @@ import { Admin } from './pages/admin/admin';
 import { MainLayout } from './layout/main-layout/main-layout';
 import { authGuard } from './guards/auth-guard';
 import { adminGuard } from './guards/admin-guard';
+import { PatientDocuments } from './pages/patient-documents/patient-documents';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'login', pathMatch: 'full' },
@@ -22,6 +23,7 @@ export const routes: Routes = [
       { path: 'queue/:id', component: Queue },
       { path: 'register-patient', component: RegisterPatient, canActivate: [authGuard] },
       { path: 'create-token/:patientId', component: CreateToken, canActivate: [authGuard] },
+      { path: 'documents/:patientId', component: PatientDocuments, canActivate: [authGuard]},
       { path: 'admin', component: Admin, canActivate: [adminGuard] },
     ],
   },
