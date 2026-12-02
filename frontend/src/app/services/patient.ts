@@ -22,4 +22,9 @@ export class Patient {
     //we're not inserting these values into a string — we're building an actual object (which becomes JSON) to send as the request body.
     return this.http.post<PatientResponse>(this.apiUrl, {fullName, dateOfBirth, phoneNumber});
   }
+
+  getAllPatients(){
+    return this.http.get<PatientResponse[]>(this.apiUrl);
+  }
+
 }

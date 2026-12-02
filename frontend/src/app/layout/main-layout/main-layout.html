@@ -22,6 +22,9 @@
           <span>Register Patient</span>
         </a>
       }
+      <a routerLink="/patient-documents" routerLinkActive="active">
+        <span>Documents</span>
+      </a>
       @if (payload?.role === 'ADMIN') {
         <a routerLink="/admin" routerLinkActive="active">
           <span>Admin</span>

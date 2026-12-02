@@ -1,0 +1,28 @@
+<div class="departments-page">
+  <div class="page-header">
+    <div>
+      <h1>Patient Documents</h1>
+      <p class="page-subtitle">Select a patient to upload documents or ask questions</p>
+    </div>
+    <span class="dept-count">{{ patients().length }} patients</span>
+  </div>
+
+  <div class="dept-grid">
+    @for (patient of patients(); track patient.id) {
+      <div class="dept-card" (click)="openDocuments(patient.id)">
+        <div class="dept-card-icon">👤</div>
+        <div class="dept-card-body">
+          <span class="dept-name">{{ patient.fullName }}</span>
+          <span class="dept-avg">📞 {{ patient.phoneNumber }}</span>
+        </div>
+        <span class="dept-arrow">→</span>
+      </div>
+    } @empty {
+      <div class="empty-state">
+        <span class="empty-icon">👤</span>
+        <p>No patients found.</p>
+        <small>Register a patient first.</small>
+      </div>
+    }
+  </div>
+</div>
