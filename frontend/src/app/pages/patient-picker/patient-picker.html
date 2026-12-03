@@ -4,11 +4,22 @@
       <h1>Patient Documents</h1>
       <p class="page-subtitle">Select a patient to upload documents or ask questions</p>
     </div>
-    <span class="dept-count">{{ patients().length }} patients</span>
+    <span class="dept-count">{{ filteredPatients().length }} patients</span>
   </div>
-
+  <div class="search-box">
+    <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="11" cy="11" r="8"></circle>
+      <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+    </svg>
+    <input
+      type="text"
+      placeholder="Search by name or phone..."
+      [value]="searchTerm"
+      (input)="onSearch($event)"
+    />
+  </div>
   <div class="dept-grid">
-    @for (patient of patients(); track patient.id) {
+    @for (patient of filteredPatients(); track patient.id) {
       <div class="dept-card" (click)="openDocuments(patient.id)">
         <div class="dept-card-icon">👤</div>
         <div class="dept-card-body">

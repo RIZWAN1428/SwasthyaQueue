@@ -143,5 +143,6 @@ then we implement in springboot, the ocrclient, service and controlller. then te
 now work on frontend...build a service to talk to backend.......then create patient document pages...then component and html file...we use FormsModule (not ReactiveFormsModule) — because for the question input we're using simple (ngModel) two-way binding. The question is just a single text field, no need for the full reactive form machinery. we design, html and css and now we do app routes after that we will add in nav links. The problem is: Documents needs a patientId in the URL, but from the nav bar we don't have one yet. So this link should go to a "pick a patient" step first.
 Add a now document pick option in navbar.  add getallpatient in patient file which is in service.
 now create patient-picker component and update it.
+Now will add search by typing ...like instant as i type...It works fine for hundreds of patients. When we have thousands, that's when you'd add server-side search !
 
 
