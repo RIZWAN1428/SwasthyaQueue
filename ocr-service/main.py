@@ -1,8 +1,9 @@
-from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi import FastAPI, File, HTTPException, UploadFile, Request
 from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel
 from rag import embed_and_store, search
 from generate import answer
+import generate
 
 from extract import extract_pages
 
@@ -73,3 +74,12 @@ async def ask(req: AskRequest):
     chunks = await run_in_threadpool(search, req.hospital_id, req.patient_id, req.question)
     reply = await run_in_threadpool(answer, req.question, chunks)
     return {"question": req.question, "answer": reply, "sources": chunks}
+
+@app.post("/triage")
+async def triage(request: Request):
+    body = await request.json()
+    symptoms = body["symptoms"]
+    departments = body["departments"]
+
+    result = await run_in_threadpool(generate.triage, symptoms, departments)
+    return result
