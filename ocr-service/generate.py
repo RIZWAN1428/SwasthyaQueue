@@ -8,6 +8,7 @@ load_dotenv()
 
 #connects to Groq's API, loaded once at startup
 _client = Groq(api_key=os.getenv("GROQ_API_KEY"))
+MODEL = "qwen/qwen3.8-27b"
 
 SYSTEM_PROMPT = """You are a medical document assistant for hospital staff.
 You answer questions using ONLY the document passages provided below.
@@ -28,7 +29,7 @@ def answer(question: str, chunks: list[dict]) ->  str:
         passages += chunk["text"] + "\n"
 
     response = _client.chat.completions.create(
-        model="qwen/qwen3.8-27b",
+        model=MODEL,
         messages = [
             {"role": "system", "content": SYSTEM_PROMPT},
             {"role": "user", "content": f"Passages:\n{passages}\n\nQuestion: {question}"},
@@ -42,5 +43,37 @@ def answer(question: str, chunks: list[dict]) ->  str:
     return response.choices[0].message.content
 
 
+#triage
+def triage(symptoms: str, departments: list[str]):
+    dept_list = ", ".join(departments)
 
+    response = _client.chat.completions.create(
+        model=MODEL,
+        messages=[
+            {
+                "role": "system",
+                "content": (
+                    "You are a hospital triage assistant. "
+                    "Given a patient's symptoms and a list of available departments, "
+                    "suggest the most appropriate department and a severity score from 1 to 5. "
+                    "1 = mild (routine checkup), 5 = critical (life-threatening). "
+                    "Respond ONLY in this JSON format, no other text:\n"
+                    '{"department": "department name", "severity": number, "reason": "one line explanation"}'
+                )
+            },
+            {
+                "role": "user",
+                "content": f"Symptoms: {symptoms}\nAvailable departments: {dept_list}"
+            }
+        ],
+        temperature = 0.2
+
+    )
+
+    import json
+    text = response.choices[0].message.content.strip()
+    # Handle potential markdown code blocks
+    if text.startswith("```"):
+        text = text.split("\n", 1)[1].rsplit("```", 1)[0].strip()
+    return json.loads(text)
 
