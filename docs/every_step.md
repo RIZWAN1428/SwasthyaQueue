@@ -147,6 +147,7 @@ Now will add search by typing ...like instant as i type...It works fine for hund
 now will build the llm triage assistant, where patient describes symptom, AI suggests a severity score (1–5) and department to go to.
 flow will be like that......staaff types symptom on frontend -> angular calls backend -> backend calls python service (like ocr client pattern) -> Python sends symptoms + department list to Groq LLM ->  LLM returns severity + department suggestion ->  Shows on the create-token page.
 Now  will build the python service .....we add traige in main.py and then genearte.ppy triage fn, so we tell like send the symptom and departments....then we get the severity score and department.
-
+now as we verify the python service working, now will verify  by springboot, connect....so write code in ocr client.javawith triagemethod to connect with python. now..we're calling OcrClient directly here, no service layer in between. Why? Because there's no business logic to add — we're just passing data through to the Python service and returning the result. Adding a service class just to forward the call would be unnecessary boilerplate.
+now test with postman the backend and python service and it works fine.
 
 

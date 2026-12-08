@@ -123,4 +123,23 @@ public class OcrClient {
             }
         }
 
+        //Triage system
+        public Map<String, Object> triage(String symptoms, List<String> departments){
+            Map<String, Object> body = Map.of(
+                "symptoms", symptoms,
+                "departments", departments
+            );
+
+            try{
+                return restClient.post()
+                .uri("/triage")
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(body)
+                .retrieve()
+                .body(Map.class);
+            }catch(RestClientException e){
+                throw new IllegalStateException("Triage service is not available right now.", e);
+            }
+        }   
+
 }
