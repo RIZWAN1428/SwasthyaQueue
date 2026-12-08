@@ -44,4 +44,10 @@ export class QueueToken {
     return this.http.get<QueueTokenResponse[]>(`${this.apiUrl}/department/${departmentId}/all`);
   }
   
+  //triage method
+  triage(symptoms: string, departments: string[]){
+    return this.http.post<{department: string; severity: number; reason: string}>(
+      'http://localhost:8080/api/triage', {symptoms, departments}
+    );
+  }
 }

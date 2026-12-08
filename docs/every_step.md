@@ -149,5 +149,7 @@ flow will be like that......staaff types symptom on frontend -> angular calls ba
 Now  will build the python service .....we add traige in main.py and then genearte.ppy triage fn, so we tell like send the symptom and departments....then we get the severity score and department.
 now as we verify the python service working, now will verify  by springboot, connect....so write code in ocr client.javawith triagemethod to connect with python. now..we're calling OcrClient directly here, no service layer in between. Why? Because there's no business logic to add — we're just passing data through to the Python service and returning the result. Adding a service class just to forward the call would be unnecessary boilerplate.
 now test with postman the backend and python service and it works fine.
-
+now comes on frontend, so that Staff types symptoms, clicks "Suggest", and the form auto-fills department and severity. for that will add a triage method in service.
+we could build a different service and component for that....but for now we will write in queue-token means service and create token means in component.make for that html page too.
+Got the chicken and egg problem, means curently no admin and for admin role , we need admin create.
 

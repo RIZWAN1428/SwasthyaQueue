@@ -8,6 +8,22 @@
       </div>
     </div>
 
+    <div class="section">
+      <h2 class="section-title">AI Triage Assistant</h2>
+      <p class="section-subtitle">Describe symptoms and let AI suggest the right department</p>
+      <div class="form-field">
+        <label for="symptoms">Patient Symptoms</label>
+        <input id="symptoms" type="text" [(ngModel)]="symptoms" placeholder="e.g. severe chest pain and shortness of breath" />
+      </div>
+      <button class="btn-primary" (click)="suggest()" [disabled]="!symptoms.trim() || triaging()">
+        {{ triaging() ? 'Analyzing...' : '🤖 Suggest Department' }}
+      </button>
+      @if (triageReason()) {
+        <div class="success-banner">
+          💡 {{ triageReason() }}
+        </div>
+      }
+    </div>
     <form [formGroup]="tokenForm" (ngSubmit)="OnSubmit()">
       <div class="form-field">
         <label for="departmentId">Department</label>
