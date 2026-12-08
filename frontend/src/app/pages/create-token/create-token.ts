@@ -3,10 +3,11 @@ import { Department, DepartmentResponse } from '../../services/department';
 import { FormControl, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { QueueToken } from '../../services/queue-token';
+import { FormsModule } from '@angular/forms';
 
 @Component({
   selector: 'app-create-token',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, FormsModule],
   templateUrl: './create-token.html',
   styleUrl: './create-token.scss',
 })
@@ -16,6 +17,9 @@ export class CreateToken implements OnInit {
   //! tells TypeScript "trust me, this will definitely be set before it's used
   patiendId!: number;
   errorMessage = '';
+  symptoms = '';
+  triaging = signal(false);
+  triageReason = signal('');
 
   tokenForm = new FormGroup({
     departmentId: new FormControl('', Validators.required),
@@ -52,5 +56,36 @@ export class CreateToken implements OnInit {
         this.errorMessage = err.error?.error || 'Failed to create token.';
       },
     })
+  }
+/*
+  staff types symptoms → we send department names to LLM → LLM returns a name like "Neurology"
+  " → we find that department's ID from our list → patchValue fills the form dropdowns automatically.
+ */
+  suggest(){
+    if (!this.symptoms.trim()) return;
+    this.triaging.set(true);
+    this.triageReason.set('');
+
+    const deptNames = this.departments().map(d => d.name);
+
+    this.queueTokenService.triage(this.symptoms, deptNames).subscribe({
+      next : (result) =>{
+        this.triaging.set(false);
+        this.triageReason.set(result.reason);
+
+        // Find the department ID that matches the LLM's suggestion
+
+        const match = this.departments().find(d => d.name === result.department);
+        if(match){
+          this.tokenForm.patchValue({ departmentId: String(match.id) });
+        }
+        this.tokenForm.patchValue({ severityScore: String(result.severity) })
+
+      },
+      error: () => {
+        this.triaging.set(false);
+        this.triageReason.set('Could not get suggestion. Choose manually.');
+      },
+    });
   }
 }
