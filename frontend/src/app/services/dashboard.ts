@@ -5,6 +5,8 @@ export interface DashboardResponse {
   totalDepartments: number;
   totalPatientsWaiting: number;
   departmentsWithAlerts: string[];
+  tokensPerDepartment: { [key: string]: number };
+  severityDistribution: { [key: string]: number };
 }
 
 @Injectable({
