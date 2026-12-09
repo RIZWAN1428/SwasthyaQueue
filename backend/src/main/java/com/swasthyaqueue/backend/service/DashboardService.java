@@ -1,7 +1,9 @@
 package com.swasthyaqueue.backend.service;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -32,7 +34,8 @@ public class DashboardService {
 
         int totalPatientsWaiting = 0;
         List<String> departmentsWithAlerts = new ArrayList<>();
-
+        Map<String, Integer> tokensPerDepartment = new HashMap<>();
+        Map<Integer, Integer> severityDistribution = new HashMap<>();
         for (Department department : allDepartments) {
         List<QueueToken> waitingTokens = queueTokenRepository.findByDepartmentAndStatus(department, TokenStatus.WAITING);
         totalPatientsWaiting += waitingTokens.size();
@@ -44,9 +47,14 @@ public class DashboardService {
         if (hasAlert) {
             departmentsWithAlerts.add(department.getName());
         }
+        tokensPerDepartment.put(department.getName(), waitingTokens.size());
+        for (QueueToken token : waitingTokens) {
+            int severity = token.getSeverityScore();
+            severityDistribution.put(severity, severityDistribution.getOrDefault(severity, 0) + 1);
+        }
+        
     }
-
-    return new DashboardResponse(totalDepartments, totalPatientsWaiting, departmentsWithAlerts);
+    return new DashboardResponse(totalDepartments, totalPatientsWaiting, departmentsWithAlerts, tokensPerDepartment, severityDistribution);
 
     }
 } 
