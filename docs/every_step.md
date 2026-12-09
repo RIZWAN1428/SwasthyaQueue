@@ -152,4 +152,5 @@ now test with postman the backend and python service and it works fine.
 now comes on frontend, so that Staff types symptoms, clicks "Suggest", and the form auto-fills department and severity. for that will add a triage method in service.
 we could build a different service and component for that....but for now we will write in queue-token means service and create token means in component.make for that html page too.
 Got the chicken and egg problem, means curently no admin and for admin role , we need admin create.
-
+Now will create dadhboard , charts. for this we add two more fields tokenperdeparment(how many patients are waiting in each department) and severitydistribution(how many tokens at each severity level (1-5)).
+ now modify the document response for both and also service accoirdingly.
