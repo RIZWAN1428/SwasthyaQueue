@@ -13,11 +13,13 @@ import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
+import com.swasthyaqueue.backend.dto.AlertEvent;
 import com.swasthyaqueue.backend.entity.Department;
 import com.swasthyaqueue.backend.entity.DepartmentPrerequisite;
 import com.swasthyaqueue.backend.entity.Patient;
 import com.swasthyaqueue.backend.entity.QueueToken;
 import com.swasthyaqueue.backend.entity.TokenStatus;
+import com.swasthyaqueue.backend.kafka.AlertProducer;
 import com.swasthyaqueue.backend.repository.DepartmentPrerequisiteRepository;
 import com.swasthyaqueue.backend.repository.DepartmentRepository;
 import com.swasthyaqueue.backend.repository.PatientRepository;
@@ -44,7 +46,7 @@ public class QueueTokenService {
     private DepartmentPrerequisiteRepository departmentPrerequisiteRepository;
 
     @Autowired 
-    private AlertService alertService;
+    private AlertProducer alertProducer;
 
     //Create a Token
     public QueueToken createToken(Long patientId, Long departmentId, Integer severityScore) {
@@ -100,7 +102,7 @@ public class QueueTokenService {
                 try{
                     token.setAlertSent(true);
                     queueTokenRepository.save(token);
-                    alertService.sendAlert(department.getHospitalId(), token.getTokenNumber(), department.getName());
+                    alertProducer.sendAlert(new AlertEvent(department.getHospitalId(), token.getTokenNumber(), department.getName()));
                 }catch(ObjectOptimisticLockingFailureException e){
                     //another request just claimed this alert, so skip it
                 }

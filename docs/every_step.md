@@ -155,3 +155,16 @@ Got the chicken and egg problem, means curently no admin and for admin role , we
 Now will create dadhboard , charts. for this we add two more fields tokenperdeparment(how many patients are waiting in each department) and severitydistribution(how many tokens at each severity level (1-5)).
  now modify the document response for both and also service accoirdingly.
 now in frontend, we add response in service simliar to backend and also update component too for charts.
+Now we will implement kafka, will move from async .....why moving from async ? asyc has problems:-If the app crashes while the alert is running → that alert is lost forever. Gone. No retry.
+If 1000 alerts come at once → 1000 threads spawn → your server runs out of memory and crashes.
+Only this one app can react to the alert. What if tomorrow we want a separate SMS service, or an email service, or a logging service to also listen?
+Kafka fixes all three:
+Messages are stored on disk — app crashes, restarts, picks up where it left off. Nothing lost.
+Queue handles backpressure — 1000 alerts sit in the queue, consumer processes them at its own speed. No crash.
+Multiple consumers can listen to the same topic — SMS service, email service, analytics, all independently.
+
+Instead of: AlertService.sendAlert() runs on a background thread, It becomes: Producer puts a message on a Kafka topic → Consumer picks it up and sends the alert.
+Producer = the person who sends a message. In our case, when a patient's wait time is too long, our app produces (sends) an alert message to Kafka.
+
+Consumer = the person who reads the message. A separate part of our app consumes (reads) that alert message from Kafka and actually sends the SMS/notification. Kafka sits in the middle like a WhatsApp server — holds the messages until someone reads them.
+now we add a file alerteven for response in dto then make two file,  alertproducer and alertconsumer. then use that alert producer in queuetokenservice.java
