@@ -20,7 +20,7 @@ export interface DocumentResponse{
 
 export class Document{
 
-    private apiUrl = '${environment.apiUrl}/api/patients';
+    private apiUrl = environment.apiUrl + '/api/patients';
 
     constructor(private http: HttpClient){}
 

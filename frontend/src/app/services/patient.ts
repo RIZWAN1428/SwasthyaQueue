@@ -16,7 +16,7 @@ export interface PatientResponse{
 })
 export class Patient {
   
-  private apiUrl = '${environment.apiUrl}/api/patients';
+  private apiUrl = environment.apiUrl + '/api/patients';
 
   constructor(private http:HttpClient){}
 

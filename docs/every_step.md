@@ -260,3 +260,6 @@ as log coming on scree, we add app.log........java -jar target/backend-0.0.1-SNA
 
 After allowing cors and rmoving from application proeries.....kafka and etc...we got this working:-http://65.0.99.240:8080
 
+now will build the same like for frontend bu on s3, as it will take as a file......and will give you like a live running html. added enviornement.ts and for prod differently.
+as s3 will take time, will serve directly fron ec2..using nginx.
+Nginx — it's a web server. Think of it like a receptionist. When someone visits http://65.0.99.240, nginx decides what to show them. For / it serves your Angular files. For /api/ it forwards to your Spring Boot backend. That's called a reverse proxy.
