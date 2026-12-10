@@ -8,7 +8,7 @@ import { environment } from '../../environments/environment';
 export class Auth {
 
     //Storing the base url once so don't need to repeat everywhere.
-    private apiUrl = '${environment.apiUrl}/api/staff';
+    private apiUrl = environment.apiUrl + '/api/staff';
 
     //Angular's own DI(same concept as @Autowired in spring , angular hands us a working httpClient instance
     //automatically)

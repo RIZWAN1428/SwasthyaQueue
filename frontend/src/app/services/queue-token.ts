@@ -22,7 +22,7 @@ export interface QueueTokenResponse{
 })
 export class QueueToken {
 
-  private apiUrl = '${environment.apiUrl}/api/queue-tokens';
+  private apiUrl = environment.apiUrl + '/api/queue-tokens';
 
   constructor(private http:HttpClient){}
   //get queue for department

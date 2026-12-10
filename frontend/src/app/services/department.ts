@@ -20,7 +20,7 @@ export interface DepartmentResponse{
 
 export class Department {
     
-  private apiUrl = '${environment.apiUrl}/api/departments';
+  private apiUrl = environment.apiUrl + '/api/departments';
 
   constructor(private http: HttpClient){}
 
