@@ -171,5 +171,8 @@ now we add a file alerteven for response in dto then make two file,  alertproduc
 Now will add the observability feature(prometheus metrices and grafana dashboards), we add dependencies for it in pom.xml,  Actuator — exposes health, info, and metrics endpoints (/actuator/health, /actuator/prometheus) and Micrometer Prometheus — formats metrics in Prometheus's format so Prometheus can scrape them. now for tells spring that expose health check , app info, Prometheus metrics endpoints publicly will add this in application.proeprties. then allow actuator apiin security config file.
 Prometheus — a tool that scrapes that /actuator/prometheus endpoint every 15 seconds and stores the numbers over time. Like a fitness tracker recording your heart rate every few seconds.
 Grafana — connects to Prometheus and shows the data as graphs and dashboards. Like the fitness app that shows your heart rate chart over the day.
-
+now we will add jenkinsfile, and dockerfile(Jenkins pipeline's "Build Docker Image" stage).
+FROM eclipse-temurin:21-jre-alpine — Start from a tiny Linux image that has Java 21 already installed. Alpine is a super small Linux (5 MB instead of 200 MB). JRE means "just enough Java to run apps" — we don't need the full JDK since the code is already compiled.
+WORKDIR /app — All commands run inside /app folder in the container.
+COPY target/*.jar app.jar — Copy the compiled .jar file (from mvnw package) into the container and name it app.jar. EXPOSE 8080 — Tell Docker this container listens on port 8080. ENTRYPOINT ["java", "-jar", "app.jar"] — When the container starts, run the app. 
 
