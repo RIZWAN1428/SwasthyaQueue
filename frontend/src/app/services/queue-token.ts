@@ -1,5 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
+import { environment } from '../../environments/environment';
 
 
 export interface QueueTokenResponse{
@@ -21,12 +22,12 @@ export interface QueueTokenResponse{
 })
 export class QueueToken {
 
-  private apiUrl = 'http://localhost:8080/api/queue-tokens';
+  private apiUrl = '${environment.apiUrl}/api/queue-tokens';
 
   constructor(private http:HttpClient){}
   //get queue for department
   getQueueForDepartment(departmentId: number){
-    //ex:-http://localhost:8080/api/queue-tokens/department/1
+    //ex:-${environment.apiUrl}/api/queue-tokens/department/1
     return this.http.get<QueueTokenResponse[]>(`${this.apiUrl}/department/${departmentId}`);
   }
 
@@ -47,7 +48,7 @@ export class QueueToken {
   //triage method
   triage(symptoms: string, departments: string[]){
     return this.http.post<{department: string; severity: number; reason: string}>(
-      'http://localhost:8080/api/triage', {symptoms, departments}
+      '${environment.apiUrl}/api/triage', {symptoms, departments}
     );
   }
 }

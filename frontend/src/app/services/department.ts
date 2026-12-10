@@ -1,5 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
+import { environment } from '../../environments/environment';
+
 
 //TS way of describing the shape of data we expect back matching DTP ,  department reposnse
 export interface DepartmentResponse{
@@ -18,7 +20,7 @@ export interface DepartmentResponse{
 
 export class Department {
     
-  private apiUrl = 'http://localhost:8080/api/departments';
+  private apiUrl = '${environment.apiUrl}/api/departments';
 
   constructor(private http: HttpClient){}
 
