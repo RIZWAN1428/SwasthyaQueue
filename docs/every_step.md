@@ -176,3 +176,25 @@ FROM eclipse-temurin:21-jre-alpine — Start from a tiny Linux image that has Ja
 WORKDIR /app — All commands run inside /app folder in the container.
 COPY target/*.jar app.jar — Copy the compiled .jar file (from mvnw package) into the container and name it app.jar. EXPOSE 8080 — Tell Docker this container listens on port 8080. ENTRYPOINT ["java", "-jar", "app.jar"] — When the container starts, run the app. 
 
+Now, will add Kubernetes (K8s) — a container orchestrator. In simple words: Docker runs ONE container. Kubernetes manages HUNDREDS of containers across multiple machines.
+Self-healing — our app crashes? K8s restarts it automatically within seconds
+Scaling — too many users? K8s spins up 5 more copies of backend
+Rolling updates — deploy a new version without downtime. K8s replaces containers one by one, so users never see a break.
+Now we will create, A k8s/ folder with manifest files (YAML) that tell Kubernetes: "run 2 copies of my backend, expose it on port 8080, and here are the database credentials." We'll target minikube — a mini Kubernetes that runs on your laptop for learning. Same YAML files work on a real cloud cluster (AWS EKS, Google GKE).
+deployment.yaml — how many copies of the backend to run, which Docker image to use
+service.yaml — expose the backend so traffic can reach it
+configmap.yaml — non-secret config (database URL, Kafka address)
+secret.yaml — sensitive stuff (DB password, JWT secret)
+inside Kubernetes, containers find each other by service name.
+now will make configmap.yaml (Stores non-secret configuration as key-value pairs. our Spring Boot app reads these as environment variables.)
+Docker = builds and runs containers
+Docker Compose = runs multiple containers on one machine 
+Kubernetes = runs containers across many machines, handles crashes, scaling, and deployments.
+will build secret.yaml file, What this does: Same idea as ConfigMap but for sensitive values. The difference — values are base64 encoded (not plain text).
+cG9zdGdyZXM= is just postgres encoded in base64. It's NOT encryption — anyone can decode it. The point is Kubernetes treats Secrets differently from ConfigMaps: they're stored encrypted in etcd (K8s database), shown as *** in logs, and can have stricter access rules.  
+now will build service.yaml :- What this does: our 2 backend replicas are running, but nobody can reach them from outside. A Service is like a reception desk — traffic comes in, and the Service routes it to one of the available containers.
+selector: app: swasthya-backend — "Route traffic to any container with this label." That matches the label in our Deployment.
+type: NodePort — Makes the app accessible from outside the cluster on port 30080. So on minikube, we had hit http://minikube-ip:30080/api/dashboard. In production, we had use LoadBalancer type instead (which creates a real public URL). 
+port: 8080 — The port inside the cluster.
+targetPort: 8080 — The port the container listens on.
+nodePort: 30080 — The port exposed outside the cluster.
