@@ -168,3 +168,8 @@ Producer = the person who sends a message. In our case, when a patient's wait ti
 
 Consumer = the person who reads the message. A separate part of our app consumes (reads) that alert message from Kafka and actually sends the SMS/notification. Kafka sits in the middle like a WhatsApp server — holds the messages until someone reads them.
 now we add a file alerteven for response in dto then make two file,  alertproducer and alertconsumer. then use that alert producer in queuetokenservice.java
+Now will add the observability feature(prometheus metrices and grafana dashboards), we add dependencies for it in pom.xml,  Actuator — exposes health, info, and metrics endpoints (/actuator/health, /actuator/prometheus) and Micrometer Prometheus — formats metrics in Prometheus's format so Prometheus can scrape them. now for tells spring that expose health check , app info, Prometheus metrics endpoints publicly will add this in application.proeprties. then allow actuator apiin security config file.
+Prometheus — a tool that scrapes that /actuator/prometheus endpoint every 15 seconds and stores the numbers over time. Like a fitness tracker recording your heart rate every few seconds.
+Grafana — connects to Prometheus and shows the data as graphs and dashboards. Like the fitness app that shows your heart rate chart over the day.
+
+
