@@ -198,3 +198,65 @@ type: NodePort — Makes the app accessible from outside the cluster on port 300
 port: 8080 — The port inside the cluster.
 targetPort: 8080 — The port the container listens on.
 nodePort: 30080 — The port exposed outside the cluster.
+email.
+now setup on aws.....login and create and ec2 instance , download pem file for security....connect in our laptop and then download java and postgres, intialize there.
+Install Java 21:
+
+sudo yum install java-21-amazon-corretto-devel -y
+Install PostgreSQL:
+
+sudo yum install postgresql16-server postgresql16 -y
+Next, initialize and start PostgreSQL:
+
+sudo postgresql-setup --initdb
+
+Then:
+
+sudo systemctl start postgresql
+sudo systemctl enable postgresql
+Now set up the database. Run:
+
+sudo -u postgres psql
+
+got a postgres=# prompt. Then run these one by one:
+
+CREATE USER swasthya WITH PASSWORD 'swasthya123';
+CREATE DATABASE swasthyaqueue OWNER swasthya;
+\q
+
+Now configure PostgreSQL to allow password login. Run:
+
+sudo sed -i 's/ident/md5/g' /var/lib/pgsql/data/pg_hba.conf
+sudo systemctl restart postgresql
+Then let's get our code. Run:
+
+sudo yum install git -y
+git clone https://github.com/RIZWAN1428/SwasthyaQueue.git
+
+now build the backend:-
+Now build the backend:
+
+cd SwasthyaQueue/backend
+chmod +x mvnw
+./mvnw clean package -DskipTests
+
+ 
+Build succeeded! Now let's create a config file for the app to connect to PostgreSQL without Redis/Kafka. now we will Run:
+cat > /home/ec2-user/application-ec2.properties << 'EOF'
+spring.datasource.url=jdbc:postgresql://localhost:5432/swasthyaqueue
+spring.datasource.username=
+spring.datasource.password=
+spring.jpa.hibernate.ddl-auto=update
+spring.kafka.enabled=false
+spring.autoconfigure.exclude=org.springframework.boot.autoconfigure.kafka.KafkaAutoConfiguration,org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration
+server.port=8080
+EOF
+
+then will run the app:-
+java -jar target/backend-0.0.1-SNAPSHOT.jar --spring.config.additional-location=file:/home/ec2-user/application-ec2.properties &
+
+This & runs it in the background. Wait about 30 seconds and tell me what you see.
+as log coming on scree, we add app.log........java -jar target/backend-0.0.1-SNAPSHOT.jar --spring.config.additional-location=file:/home/ec2-user/application-ec2.properties > /home/ec2-user/app.log 2>&1 &
+
+After allowing cors and rmoving from application proeries.....kafka and etc...we got this working:-http://65.0.99.240:8080
+

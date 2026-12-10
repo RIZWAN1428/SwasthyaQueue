@@ -1,5 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { environment } from '../../environments/environment';
+
 
 export interface DashboardResponse {
   totalDepartments: number;
@@ -14,7 +16,7 @@ export interface DashboardResponse {
 })
 export class Dashboard {
 
-  private apiUrl = 'http://localhost:8080/api/dashboard';
+  private apiUrl = '${environment.apiUrl}/api/dashboard';
 
   constructor(private http: HttpClient) {}
 

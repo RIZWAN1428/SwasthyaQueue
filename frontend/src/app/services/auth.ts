@@ -1,14 +1,14 @@
 import { HttpClient } from '@angular/common/http';
 //Angular's built-in tool for making HTTP requests
 import { Injectable } from '@angular/core';
-
+import { environment } from '../../environments/environment';
 @Injectable({
   providedIn: 'root',
 })
 export class Auth {
 
     //Storing the base url once so don't need to repeat everywhere.
-    private apiUrl = 'http://localhost:8080/api/staff';
+    private apiUrl = '${environment.apiUrl}/api/staff';
 
     //Angular's own DI(same concept as @Autowired in spring , angular hands us a working httpClient instance
     //automatically)
