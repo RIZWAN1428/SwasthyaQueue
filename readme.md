@@ -50,7 +50,7 @@ Alerts originally used `@Async` — a background thread that pretended to send a
 | Frontend | Angular (standalone components, signals, reactive forms), SCSS |
 | Tests | JUnit 5, Mockito |
 | CI | GitHub Actions, Jenkins (Jenkinsfile) |
-| Infra | Docker Compose (Postgres, Redis, Kafka, Prometheus, Grafana) |
+| Infra | Docker Compose, Kubernetes manifests (minikube), Dockerfile |
  
 ## How it fits together
  
@@ -245,6 +245,6 @@ My rough build diary is in [docs/every_step.md](docs/every_step.md). It's messy,
 - Hospitals are created with SQL. There's no UI for that.
 - Tables come from Hibernate's `ddl-auto=update`. A real project would use migrations (Flyway).
 - Alerts are processed by a Kafka consumer but only printed to the console, not sent as real SMS or email.
-- Kubernetes deployment (planned — Deployment, Service, ConfigMap manifests for the full stack).
+
 
  
