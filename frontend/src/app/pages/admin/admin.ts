@@ -1,7 +1,8 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { Department, DepartmentResponse } from '../../services/department';
 import { FormControl, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { Auth } from '../../services/auth';
+import { ToastService } from '../../services/toast';
 
 @Component({
   selector: 'app-admin',
@@ -35,7 +36,7 @@ export class Admin implements OnInit {
       userName: new FormControl('', Validators.required),
       password: new FormControl('', Validators.required),
     });
-
+    private toast = inject(ToastService);
     constructor(private departmentService: Department, private authService: Auth){}
 
     ngOnInit(){
@@ -53,12 +54,12 @@ export class Admin implements OnInit {
 
       this.departmentService.createDepartment(name).subscribe({
         next: () => {
-          this.createDeptMessage.set('Department created.');
+          this.toast.show('Department created successfully');
           this.createDeptForm.reset();
           this.loadDepartments();
         },
         error: () => {
-          this.createDeptMessage.set('Failed to create department.');
+          this.toast.show('Failed to create department', 'error');
         },
       });
     }
@@ -70,12 +71,12 @@ export class Admin implements OnInit {
 
       this.departmentService.setAvgTime(departmentId, avgTime).subscribe({
         next: () => {
-          this.avgTimeMessage.set('Average Time updated');
+          this.toast.show('Average Time updated successfully');
           this.avgTimeForm.reset();
           this.loadDepartments();
         },
         error: () => {
-          this.avgTimeMessage.set('Failed to update.');
+          this.toast.show('Failed to update', 'error');
         },
       });
     }

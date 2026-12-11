@@ -53,7 +53,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/api/dashboard").hasAnyRole("STAFF", "ADMIN")
                 .requestMatchers("/api/departments/**").hasRole("ADMIN")
                 .requestMatchers("/api/staff/**").hasRole("ADMIN")
-                .anyRequest().hasRole("STAFF")
+                .anyRequest().hasAnyRole("STAFF", "ADMIN")
             )
             //tells spring to run our customjwt auth filter before its own built in authentication filter.
             .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);

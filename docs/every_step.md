@@ -263,3 +263,15 @@ After allowing cors and rmoving from application proeries.....kafka and etc...we
 now will build the same like for frontend bu on s3, as it will take as a file......and will give you like a live running html. added enviornement.ts and for prod differently.
 as s3 will take time, will serve directly fron ec2..using nginx.
 Nginx — it's a web server. Think of it like a receptionist. When someone visits http://65.0.99.240, nginx decides what to show them. For / it serves your Angular files. For /api/ it forwards to your Spring Boot backend. That's called a reverse proxy.
+
+After push and reflect on aws need to do below:-
+
+cd /home/ec2-user/SwasthyaQueue
+git pull
+cd backend
+./mvnw clean package -DskipTests
+sudo systemctl restart swasthya
+cd ../frontend
+NODE_OPTIONS="--max-old-space-size=512" npx ng build --configuration=production
+sudo rm -rf /usr/share/nginx/html/*
+sudo cp -r dist/frontend/browser/* /usr/share/nginx/html/

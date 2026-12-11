@@ -17,7 +17,7 @@
       <a routerLink="/departments" routerLinkActive="active">
         <span>Departments</span>
       </a>
-      @if (payload?.role === 'STAFF') {
+      @if (payload?.role === 'STAFF' || payload?.role === 'ADMIN') {
         <a routerLink="/register-patient" routerLinkActive="active">
           <span>Register Patient</span>
         </a>
