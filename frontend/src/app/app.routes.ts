@@ -12,10 +12,11 @@ import { adminGuard } from './guards/admin-guard';
 import { PatientDocuments } from './pages/patient-documents/patient-documents';
 import { PatientPicker } from './pages/patient-picker/patient-picker';
 import { Chat } from './pages/chat/chat';
+import { Landing } from './pages/landing/landing';
 
 
 export const routes: Routes = [
-  { path: '', redirectTo: 'login', pathMatch: 'full' },
+  { path: '', component: Landing },
   { path: 'login', component: Login },
   {
     path: '',
@@ -29,8 +30,7 @@ export const routes: Routes = [
       { path: 'documents/:patientId', component: PatientDocuments, canActivate: [authGuard]},
       { path: 'admin', component: Admin, canActivate: [adminGuard] },
       { path: 'patient-documents', component: PatientPicker, canActivate: [authGuard]},
-      { path: 'chat', component: Chat },
     ],
   },
-  { path: '**', redirectTo: 'login' }
+  { path: '**', redirectTo: '' }
 ];
