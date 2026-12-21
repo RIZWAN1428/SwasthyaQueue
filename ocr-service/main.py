@@ -4,6 +4,8 @@ from pydantic import BaseModel
 from rag import embed_and_store, search
 from generate import answer
 import generate
+from chatbot import assistant
+from langchain_core.messages import HumanMessage, AIMessage
 
 from extract import extract_pages
 
@@ -50,6 +52,16 @@ class SearchRequest(BaseModel):
     question: str
     top_k: int = 3
 
+class ChatRequest(BaseModel):
+    message: str
+
+
+class AskRequest(BaseModel):
+    hospital_id: int
+    patient_id: int
+    question: str
+
+
 @app.post("/embed")
 async def embed(req: EmbedRequest):
     count = await run_in_threadpool(
@@ -64,10 +76,6 @@ async def search_docs(req: SearchRequest):
     )
     return {"question": req.question, "results": results}
 
-class AskRequest(BaseModel):
-    hospital_id: int
-    patient_id: int
-    question: str
 
 @app.post("/ask")
 async def ask(req: AskRequest):
@@ -83,3 +91,17 @@ async def triage(request: Request):
 
     result = await run_in_threadpool(generate.triage, symptoms, departments)
     return result
+
+@app.post("/chat")
+async def chat(req: ChatRequest):
+    result = await run_in_threadpool(
+        assistant.invoke,
+        {"messages": [HumanMessage(content=req.message)]}
+    )
+
+    #get the last AI message (Final AI reply)
+    ai_messages = [m for m in result["messages"] if isinstance(m, AIMessage) and m.content and not m.tool_calls]
+    reply = ai_messages[-1].content if ai_messages else "I couldn't process that."
+
+    return {"reply": reply}
+

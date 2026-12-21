@@ -1,0 +1,11 @@
+fastapi
+uvicorn
+python-dotenv
+groq
+httpx
+rapidocr-onnxruntime
+sentence-transformers
+psycopg2-binary
+langchain-groq
+langgraph
+langchain-core

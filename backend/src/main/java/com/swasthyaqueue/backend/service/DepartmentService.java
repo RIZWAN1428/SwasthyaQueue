@@ -32,6 +32,10 @@ public class DepartmentService {
         return departmentRepository.findByHospitalId(CurrentUser.getHospitalId());
     }
 
+    public List<Department> getAllDepartmentsPublic() {
+    return departmentRepository.findAll();
+}
+
     //Prerequisite Department 
     public DepartmentPrerequisite addPrerequisite(Long departmentId, Long prerequisiteDepartmentId){
 

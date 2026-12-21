@@ -5,6 +5,9 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -35,10 +38,18 @@ public class DepartmentController {
     }
 
     @GetMapping 
-    public List<DepartmentResponse> getAllDepartments(){
-       List<Department> departments = departmentService.getAllDepartments();
-       return departments.stream().map(this::toResponse).collect(Collectors.toList());
+    public List<DepartmentResponse> getAllDepartments() {
+    Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+    List<Department> departments;
+
+    if (auth != null && auth.isAuthenticated() && !(auth instanceof AnonymousAuthenticationToken)) {
+        departments = departmentService.getAllDepartments();
+    } else {
+        departments = departmentService.getAllDepartmentsPublic();
     }
+
+    return departments.stream().map(this::toResponse).collect(Collectors.toList());
+}
     
     //Link Department to prerequisitedepartment
     @PostMapping("/{departmentId}/prerequisites/{prerequisiteDepartmentId}")

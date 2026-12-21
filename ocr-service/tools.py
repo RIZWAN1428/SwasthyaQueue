@@ -16,17 +16,25 @@ def check_queue(department_name: str) -> str :
 
     try:
         #httpx — like requests but works with async. It calls your Spring Boot API to get real data
-        response = httpx.get(f"{BACKEND_URL}/api/queue/active")
-        response.raise_for_status()
-        tokens = response.json()
+        dept_response = httpx.get(f"{BACKEND_URL}/api/departments")
+        dept_response.raise_for_status()
+        departments = dept_response.json()
 
-        # filter tokens for this department
-        waiting = [t for t in tokens if t.get("departmentName", "").lower() == department_name.lower()
-                   and t.get("status") == "WAITING"]
+        # find matching departme5nt
+        dept = next((d for d in departments if d["name"].lower() == department_name.lower()), None)
+        if not dept:
+            return f"Department '{department_name}' not found."
+        
+        # get queue tokens for this department
+        queue_response = httpx.get(f"{BACKEND_URL}/api/queue-tokens/department/{dept['id']}")
+        queue_response.raise_for_status()
+        tokens = queue_response.json()  
 
+        waiting = [t for t in tokens if t.get("status") == "WAITING"]
         return f"Department: {department_name}, Patients waiting: {len(waiting)}"
 
     except Exception as e:
+        print(f"ERROR in check_queue: {e}")
         return f"Could not check queue: {str(e)}"
 #this is LangChain's decorator. It turns a normal Python function into a "tool" the LLM can use.
 @tool
