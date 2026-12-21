@@ -1,85 +1,12 @@
 /* ==========================================================================
-   SwasthyaQueue - Clean, Simple, Light Design System
-   Solid flat colors, Inter font, no gradients, no dark mode
+   SwasthyaQueue — Global Styles
+   --------------------------------------------------------------------------
+   All design tokens (colours, spacing, radii, shadows, fonts) are defined in
+   ONE place: src/app/theme.ts. They are injected onto :root as CSS custom
+   properties at startup (applyTheme() in main.ts), so everything below — and
+   every component stylesheet — reads them through var(--token).
+   Do not hard-code colours here; add or change them in theme.ts.
    ========================================================================== */
-
-:root {
-  /* Surfaces */
-  --color-canvas-base: #F8FAFC;
-  --color-canvas-alt: #F1F5F9;
-  --color-canvas-subtle: #E2E8F0;
-  --color-canvas-spotlight: #FFFFFF;
-  --color-surface: #FFFFFF;
-  --color-surface-hover: #F8FAFC;
-  --color-surface-elevated: #FFFFFF;
-
-  /* Typography */
-  --color-text-primary: #1E293B;
-  --color-text-secondary: #475569;
-  --color-text-muted: #94A3B8;
-  --color-text-meta: #64748B;
-  --color-text-dim: #64748B;
-  --color-text-inverted: #FFFFFF;
-  --color-text: var(--color-text-primary);
-
-  /* Legacy Canvas / Background Aliases */
-  --color-bg: var(--color-canvas-base);
-  --color-bg-alt: var(--color-canvas-alt);
-
-  /* Borders */
-  --color-border: #E2E8F0;
-  --color-border-card: #E2E8F0;
-  --color-border-delicate: #E2E8F0;
-  --color-border-spotlight: #CBD5E1;
-
-  /* Brand - Solid clean blue (no gradient) */
-  --color-primary: #2563EB;
-  --color-primary-hover: #1D4ED8;
-  --color-primary-text: #FFFFFF;
-  --color-primary-dark: #1E40AF;
-
-  /* Status Colors */
-  --color-success: #16A34A;
-  --color-success-bg: #DCFCE7;
-  --color-warning: #D97706;
-  --color-warning-bg: #FEF3C7;
-  --color-danger: #DC2626;
-  --color-danger-bg: #FEE2E2;
-
-  /* Accents / Status Aliases for existing components */
-  --color-accent-amber: #D97706;
-  --color-accent-gold: #D97706;
-  --color-accent-gold-bg: #FEF3C7;
-  --color-accent-gold-border: #FDE68A;
-
-  /* Spacing */
-  --spacing-xs: 4px;
-  --spacing-sm: 8px;
-  --spacing-md: 16px;
-  --spacing-lg: 24px;
-  --spacing-xl: 32px;
-
-  /* Border Radii */
-  --radius-sharp: 0px;
-  --radius-xs: 4px;
-  --radius-sm: 4px;
-  --radius: 6px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
-  --radius-card: 8px;
-  --radius-pill: 9999px;
-  --radius-full: 9999px;
-
-  /* Shadows - subtle, flat */
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
-  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.07);
-  --shadow-subtle: 0 1px 3px rgba(0, 0, 0, 0.06);
-  --shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.08);
-
-  /* Typography */
-  --font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-heading: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-}
 
 /* Base Reset & Core Styles */
 *, *::before, *::after {
@@ -291,7 +218,7 @@ a {
       outline: none;
       border-color: var(--color-primary);
       background-color: var(--color-surface);
-      box-shadow: 0 0 0 2px rgba(13, 17, 23, 0.1);
+      box-shadow: 0 0 0 3px var(--color-focus-ring);
     }
   }
 
@@ -313,12 +240,12 @@ a {
   font-weight: 600;
   font-family: var(--font-family);
   margin-top: 8px;
-  transition: all 0.15s ease;
+  transition: all var(--transition-fast);
 
   &:hover:not(:disabled) {
     background-color: var(--color-primary-hover);
     transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    box-shadow: var(--shadow-md);
   }
 
   &:disabled {

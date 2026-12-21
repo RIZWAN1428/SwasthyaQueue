@@ -20,12 +20,27 @@ export class Chat implements AfterViewChecked {
 
     @ViewChild('messageBox') messageBox!: ElementRef;
 
+    // UI state: whether the floating chat panel is open
+    isOpen = signal(false);
 
     messages = signal<ChatMessage[]>([
         { role: 'bot', text: "Hello! I'm the SwasthyaQueue Assistant. How can I help you today?" }
     ]);
     loading = signal(false);
     userInput = '';
+
+    toggle() {
+        this.isOpen.update(open => !open);
+    }
+
+    open() {
+        this.isOpen.set(true);
+    }
+
+    quickAsk(text: string) {
+        this.userInput = text;
+        this.send();
+    }
 
     ngAfterViewChecked() {
     this.scrollToBottom();

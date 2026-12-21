@@ -1,5 +1,6 @@
 import { Component, inject, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { RouterLink } from '@angular/router';
 
 interface Department {
   id: number;
@@ -17,6 +18,7 @@ interface QueueToken {
 @Component({
   selector: 'app-queue-board',
   standalone: true,
+  imports: [RouterLink],
   templateUrl: './queue-board.html',
   styleUrl: './queue-board.scss'
 })

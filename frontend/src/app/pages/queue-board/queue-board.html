@@ -1,15 +1,35 @@
 <div class="board">
+  <div class="board-topbar">
+    <a routerLink="/" class="back-link">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M19 12H5"></path><path d="m12 19-7-7 7-7"></path>
+      </svg>
+      Back to Home
+    </a>
+    <span class="live-indicator">
+      <span class="live-dot"></span> LIVE · refreshes every 15s
+    </span>
+  </div>
+
   <div class="board-header">
-    <span class="board-icon">📺</span>
+    <div class="board-icon">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>
+      </svg>
+    </div>
     <h1>Live Queue Status</h1>
-    <span class="refresh-note">Auto-refreshes every 15 seconds</span>
+    <p class="board-subtitle">Real-time patient queue across all departments</p>
   </div>
 
   <div class="dept-grid">
     @for (dept of departments; track dept.id) {
       <div class="dept-card">
-        <div class="dept-name">{{ dept.name }}</div>
-        <div class="dept-count">{{ getTokens(dept.id).length }} waiting</div>
+        <div class="dept-card-head">
+          <div class="dept-name">{{ dept.name }}</div>
+          <span class="dept-count" [class.empty]="getTokens(dept.id).length === 0">
+            {{ getTokens(dept.id).length }} waiting
+          </span>
+        </div>
 
         @if (getTokens(dept.id).length > 0) {
           <div class="token-list">
@@ -23,8 +43,17 @@
             }
           </div>
         } @else {
-          <div class="no-queue">No patients waiting</div>
+          <div class="no-queue">
+            <span class="no-queue-icon">✓</span>
+            No patients waiting
+          </div>
         }
+      </div>
+    } @empty {
+      <div class="board-empty">
+        <span class="empty-icon">🗓️</span>
+        <p>No departments to display yet</p>
+        <small>Queue data will appear here once departments are set up.</small>
       </div>
     }
   </div>

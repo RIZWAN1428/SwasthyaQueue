@@ -22,7 +22,7 @@
   padding: 12px 16px;
   background: var(--color-success-bg);
   color: var(--color-success);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   font-size: 0.9rem;
   font-weight: 500;
 }
@@ -31,7 +31,7 @@
   margin-top: 16px;
   padding: 16px;
   background: var(--color-canvas-alt);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   border: 1px solid var(--color-border);
 
   h3 {

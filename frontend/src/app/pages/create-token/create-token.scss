@@ -12,13 +12,15 @@
   padding: 10px 24px;
   background: var(--color-canvas-alt);
   color: var(--color-primary);
-  border-radius: 8px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
   text-decoration: none;
-  font-weight: 500;
+  font-weight: 600;
   font-size: 0.9rem;
-  transition: background 0.15s;
+  transition: background var(--transition-fast), border-color var(--transition-fast);
 
   &:hover {
     background: var(--color-canvas-subtle);
+    border-color: var(--color-border-spotlight);
   }
 }
