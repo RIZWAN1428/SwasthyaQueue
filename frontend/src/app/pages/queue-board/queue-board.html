@@ -1,0 +1,31 @@
+<div class="board">
+  <div class="board-header">
+    <span class="board-icon">📺</span>
+    <h1>Live Queue Status</h1>
+    <span class="refresh-note">Auto-refreshes every 15 seconds</span>
+  </div>
+
+  <div class="dept-grid">
+    @for (dept of departments; track dept.id) {
+      <div class="dept-card">
+        <div class="dept-name">{{ dept.name }}</div>
+        <div class="dept-count">{{ getTokens(dept.id).length }} waiting</div>
+
+        @if (getTokens(dept.id).length > 0) {
+          <div class="token-list">
+            @for (token of getTokens(dept.id); track token.tokenNumber) {
+              <div class="token-row">
+                <span class="token-number">{{ token.tokenNumber }}</span>
+                <span class="severity" [class]="'sev-' + token.severityScore">
+                  {{ getSeverityLabel(token.severityScore) }}
+                </span>
+              </div>
+            }
+          </div>
+        } @else {
+          <div class="no-queue">No patients waiting</div>
+        }
+      </div>
+    }
+  </div>
+</div>

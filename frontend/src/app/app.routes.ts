@@ -13,9 +13,11 @@ import { PatientDocuments } from './pages/patient-documents/patient-documents';
 import { PatientPicker } from './pages/patient-picker/patient-picker';
 import { Chat } from './pages/chat/chat';
 import { Landing } from './pages/landing/landing';
+import { QueueBoard } from './pages/queue-board/queue-board';
 
 
 export const routes: Routes = [
+  { path: 'queue-board', component: QueueBoard },
   { path: '', component: Landing },
   { path: 'login', component: Login },
   {

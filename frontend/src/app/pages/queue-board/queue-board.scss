@@ -1,0 +1,106 @@
+.board {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 32px 20px;
+}
+
+.board-header {
+  text-align: center;
+  margin-bottom: 32px;
+
+  .board-icon {
+    font-size: 32px;
+  }
+
+  h1 {
+    font-size: 22px;
+    color: #0f172a;
+    margin: 8px 0 4px;
+  }
+
+  .refresh-note {
+    font-size: 12px;
+    color: #94a3b8;
+  }
+}
+
+.dept-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+}
+
+.dept-card {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.dept-name {
+  font-weight: 600;
+  font-size: 16px;
+  color: #0f172a;
+}
+
+.dept-count {
+  font-size: 13px;
+  color: #64748b;
+  margin: 4px 0 16px;
+}
+
+.token-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.token-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  background: #f8fafc;
+  border-radius: 8px;
+}
+
+.token-number {
+  font-weight: 600;
+  font-size: 14px;
+  color: #1e293b;
+}
+
+.severity {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 4px;
+  text-transform: uppercase;
+
+  &.sev-1 {
+    background: #dcfce7;
+    color: #16a34a;
+  }
+
+  &.sev-2 {
+    background: #fef9c3;
+    color: #ca8a04;
+  }
+
+  &.sev-3 {
+    background: #fed7aa;
+    color: #ea580c;
+  }
+
+  &.sev-4, &.sev-5 {
+    background: #fecaca;
+    color: #dc2626;
+  }
+}
+
+.no-queue {
+  font-size: 13px;
+  color: #94a3b8;
+  font-style: italic;
+}

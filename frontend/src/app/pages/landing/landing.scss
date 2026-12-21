@@ -85,3 +85,15 @@
     font-size: 15px;
   }
 }
+.queue-link {
+  display: inline-block;
+  margin-top: 12px;
+  color: #3b82f6;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
