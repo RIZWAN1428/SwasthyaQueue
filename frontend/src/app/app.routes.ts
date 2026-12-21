@@ -11,6 +11,8 @@ import { authGuard } from './guards/auth-guard';
 import { adminGuard } from './guards/admin-guard';
 import { PatientDocuments } from './pages/patient-documents/patient-documents';
 import { PatientPicker } from './pages/patient-picker/patient-picker';
+import { Chat } from './pages/chat/chat';
+
 
 export const routes: Routes = [
   { path: '', redirectTo: 'login', pathMatch: 'full' },
@@ -27,6 +29,7 @@ export const routes: Routes = [
       { path: 'documents/:patientId', component: PatientDocuments, canActivate: [authGuard]},
       { path: 'admin', component: Admin, canActivate: [adminGuard] },
       { path: 'patient-documents', component: PatientPicker, canActivate: [authGuard]},
+      { path: 'chat', component: Chat },
     ],
   },
   { path: '**', redirectTo: 'login' }

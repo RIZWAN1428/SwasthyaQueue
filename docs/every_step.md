@@ -275,3 +275,6 @@ cd ../frontend
 NODE_OPTIONS="--max-old-space-size=512" npx ng build --configuration=production
 sudo rm -rf /usr/share/nginx/html/*
 sudo cp -r dist/frontend/browser/* /usr/share/nginx/html/
+
+
+Now we build a chatbot, with usinga langraph ...which helps in tool callling like appointment bookings and where is how many patiens are waiting. so simple in cor service we build a tools.py, for tool calling then chatbot.py where llm prompt and after getting response to use that tools...then integrate in main......then we designing frontend. then for connecting ocr service direct ot backend without backend..we make proxy.conf.json file ../api/chat goes to Python service (port 5000), everything else /api/* goes to Spring Boot (port 8080). Order matters — the more specific rule must come first.now add in angular.json ..thisfile

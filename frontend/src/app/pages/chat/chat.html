@@ -1,0 +1,31 @@
+<div class="chat-container">
+  <div class="chat-header">
+    <span class="bot-icon">🏥</span>
+    SwasthyaQueue Assistant
+  </div>
+
+  <div class="chat-messages" #messageBox>
+    @for (msg of messages(); track $index) {
+      <div class="message" [class.user]="msg.role === 'user'" [class.bot]="msg.role === 'bot'">
+        <div class="bubble">{{ msg.text }}</div>
+      </div>
+    }
+    @if (loading()) {
+      <div class="message bot">
+        <div class="bubble typing">Thinking...</div>
+      </div>
+    }
+  </div>
+
+  <div class="chat-input">
+    <input
+      [(ngModel)]="userInput"
+      (keydown.enter)="send()"
+      placeholder="Ask about departments, wait times..."
+      [disabled]="loading()"
+    />
+    <button (click)="send()" [disabled]="loading() || !userInput.trim()">
+      Send
+    </button>
+  </div>
+</div>

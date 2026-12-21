@@ -6,10 +6,18 @@ from generate import answer
 import generate
 from chatbot import assistant
 from langchain_core.messages import HumanMessage, AIMessage
+from fastapi.middleware.cors import CORSMiddleware
 
 from extract import extract_pages
 
 app = FastAPI(title="SwasthyaQueue OCR Service") #it creates the web application, the python counterpart for spring app.
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 ALLOWED_EXTENSIONS = (".pdf", ".png", ".jpg", ".jpeg")
 MAX_BYTES = 10 * 1024 * 1024  #10MB
