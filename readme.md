@@ -20,6 +20,12 @@ Severity decides most of it, and waiting time slowly pushes a patient up (this i
 
 The triage flow: Angular sends symptoms + department list to Spring Boot, Spring Boot forwards to a Python FastAPI service, that service calls Groq's API (Qwen model), and the JSON response (`{department, severity, reason}`) travels back up. I kept the prompt strict — `temperature: 0.2` and a forced JSON format — so it doesn't get creative with medical advice.
 
+**Patient chatbot (LangGraph + tool calling).** A conversational chatbot on the public landing page helps patients before they even reach the receptionist. It can check live queue lengths in any department and list all available departments — using real data, not guesses.
+
+Built with LangGraph, the chatbot runs as a graph: `user message → LLM decides → (optionally calls tools) → response`. The LLM doesn't call APIs directly — it outputs which function to call and with what arguments, the `ToolNode` executes it, and the result goes back to the LLM for a human-readable answer. Tools are decorated with `@tool` and bound to the LLM via `bind_tools()`. The graph loops between the chatbot node and the tools node until the LLM has enough information to reply.
+
+For example, if a patient types "I have chest pain, how long will I wait?", the LLM calls `check_queue("Cardiology")`, which hits the Spring Boot API, gets the live count, and responds with the actual number of patients waiting.
+
 **Document OCR and RAG.** The same Python service handles prescription scanning. Upload a photo, it OCRs the text, and staff can ask questions about it ("what medications are listed?"). It uses Groq for both OCR extraction and the Q&A.
 
 **Pre-checkup router.** Some departments need another one done first, for example a blood test before consultation. Each rule is a row in a `DepartmentPrerequisite` table, and a token cannot be created until the patient has a completed token in every prerequisite department.
@@ -30,9 +36,13 @@ Alerts originally used `@Async` — a background thread that pretended to send a
 
 **Dashboard.** The dashboard shows three metric cards (departments, patients waiting, wait-time alerts) plus two charts: tokens per department (horizontal bar chart) and severity distribution (color-coded green-to-red for levels 1–5). Charts are pure CSS, no charting library.
 
+**Live queue board (public).** A TV-screen-style board that shows all departments with their waiting patients, token numbers, and severity labels — color-coded by urgency. Auto-refreshes every 15 seconds. No login needed, designed for waiting-room displays.
+
+**Public landing page.** The default page at `/` is for patients: a chatbot to ask questions, a link to the live queue board, and a staff login button tucked in the top right. Staff and admin features are behind authentication.
+
 **Many hospitals, one app.** Every table has a `hospital_id`. The hospital comes from the signed login token, never from the request body, so staff can only see and change their own hospital's data.
 
-**Roles.** `ADMIN` sets up departments, average times, prerequisites and staff accounts. `STAFF` registers patients, checks them in and completes tokens. The live queue page is public, so a waiting-room screen needs no login. A seed admin is created on startup via `DataSeeder` (configurable through environment variables), so there's no chicken-and-egg problem.
+**Roles.** `ADMIN` sets up departments, average times, prerequisites and staff accounts. `STAFF` registers patients, checks them in and completes tokens. The live queue page and chatbot are public, so a waiting-room screen needs no login. A seed admin is created on startup via `DataSeeder` (configurable through environment variables), so there's no chicken-and-egg problem.
 
 **Observability.** Spring Actuator exposes health, info, and Prometheus metrics at `/actuator/prometheus`. Prometheus scrapes every 15 seconds. Grafana shows four panels: JVM heap memory, HTTP request rate, HTTP response time, and Kafka alerts sent (a custom Micrometer counter). If response time spikes or memory keeps climbing, I can see it before users complain.
 
@@ -45,7 +55,8 @@ Alerts originally used `@Async` — a background thread that pretended to send a
 | Database | PostgreSQL (pgvector) |
 | Cache | Redis |
 | Messaging | Apache Kafka (KRaft mode, no Zookeeper) |
-| AI / LLM | Python, FastAPI, Groq API (Qwen model) |
+| AI / LLM | Python, FastAPI, Groq API (Qwen model), LangGraph, LangChain |
+| Chatbot | LangGraph (tool calling, StateGraph), LangChain Core |
 | Observability | Spring Actuator, Micrometer, Prometheus, Grafana |
 | Frontend | Angular (standalone components, signals, reactive forms), SCSS |
 | Tests | JUnit 5, Mockito |
@@ -63,9 +74,9 @@ Alerts originally used `@Async` — a background thread that pretended to send a
                                              │
 ┌──────────┐    ┌────────────┐    ┌──────────┴─────────┐
 │  Angular  │───▶  Spring     │───▶  Python FastAPI     │
-│ Frontend  │◀──│  Boot API   │◀──│  (triage, OCR, RAG) │
-└──────────┘    └─────┬──────┘    └────────────────────┘
-                      │
+│ Frontend  │◀──│  Boot API   │◀──│  (triage, OCR, RAG, │
+└──────────┘    └─────┬──────┘    │   chatbot)          │
+                      │           └────────────────────┘
          ┌────────────┼────────────────┐
          │            │                │
          ▼            ▼                ▼
@@ -94,13 +105,14 @@ Alerts originally used `@Async` — a background thread that pretended to send a
 - Live priority scores sit in Redis. Writing a score to Postgres for every waiting patient each time someone looked at the queue was wasteful, so a background job copies them to Postgres every 30 seconds instead.
 - Kafka decouples alert sending from the request thread. The producer fires and forgets, the consumer handles delivery.
 - Prometheus scrapes Spring Actuator metrics. Grafana visualises them. A custom `swasthya_alerts_sent_total` counter tracks Kafka alerts independently of Kafka's own metrics.
+- The chatbot (LangGraph) calls Spring Boot APIs via tool functions to get real-time queue data, keeping the LLM grounded in actual numbers.
 
 ```
 backend/src/main/java/com/swasthyaqueue/backend/
   client/  config/  controller/  dto/  entity/  exception/
   kafka/  repository/  security/  service/
 ocr-service/
-  main.py  generate.py  requirements.txt
+  main.py  chatbot.py  tools.py  generate.py  requirements.txt
 frontend/src/app/
   pages/  services/  guards/  interceptors/  layout/
 monitoring/
@@ -114,7 +126,7 @@ docs/
 |--------|----------|-----|
 | POST | `/api/staff/login` | public |
 | POST | `/api/staff` | ADMIN |
-| GET | `/api/departments` | STAFF, ADMIN |
+| GET | `/api/departments` | public (all depts) / STAFF, ADMIN (hospital-filtered) |
 | POST | `/api/departments` | ADMIN |
 | PUT | `/api/departments/{id}/avg-time` | ADMIN |
 | POST | `/api/departments/{id}/prerequisites/{prerequisiteId}` | ADMIN |
@@ -126,6 +138,7 @@ docs/
 | GET | `/api/queue-tokens/department/{id}/all` | public |
 | GET | `/api/dashboard` | STAFF, ADMIN |
 | POST | `/api/triage` | STAFF |
+| POST | `/chat` | public (Python service, port 5000) |
 | GET | `/actuator/prometheus` | public |
 | GET | `/actuator/health` | public |
 
@@ -161,6 +174,12 @@ ADMIN_PASSWORD=admin123
 ADMIN_HOSPITAL_ID=1
 ```
 
+In `ocr-service/.env`:
+```
+GROQ_API_KEY=your-groq-api-key
+BACKEND_URL=http://localhost:8080
+```
+
 In the project root `.env` (for Docker Compose):
 ```
 DB_NAME=swasthyaqueue
@@ -182,10 +201,10 @@ The `DataSeeder` creates a seed admin automatically on first startup (configurab
 ```bash
 cd ocr-service
 pip install -r requirements.txt
-uvicorn main:app --port 8000
+uvicorn main:app --port 5000
 ```
 
-This powers the triage assistant, OCR and RAG features.
+This powers the triage assistant, OCR, RAG, and the patient chatbot.
 
 **6. Run the frontend**
 
@@ -195,7 +214,7 @@ npm install
 ng serve
 ```
 
-Open http://localhost:4200 and log in with the seed admin credentials (`admin` / `admin123`).
+Open http://localhost:4200 — the public landing page loads with the chatbot. Click "Staff Login" to access the dashboard.
 
 **7. Add the first hospital** (one-time SQL, until the UI is built)
 
@@ -236,6 +255,9 @@ CI runs on every push via GitHub Actions.
 - **Groq model deprecations.** The LLM model I started with (`qwen/qwen3-8b`) got removed by Groq a few weeks later. I had different models in different functions, so when one broke, I had to hunt through files. Fixed it with a single global `MODEL` variable — change it once, works everywhere.
 - **Chicken-and-egg admin.** Staff registration requires ADMIN role. But to get an ADMIN, you need to register one. I was manually inserting SQL. `DataSeeder` with `CommandLineRunner` now creates a seed admin on startup from env vars.
 - **403 on triage endpoint.** Spring Security's `anyRequest().hasRole("STAFF")` was blocking the new `/api/triage` endpoint. The triage controller existed but had no security rule. I had to add it explicitly to the security config.
+- **Public API calling authenticated service.** Making `GET /api/departments` public broke it — the service called `CurrentUser.getHospitalId()` which crashes without a JWT. Fixed by adding a separate `getAllDepartmentsPublic()` method and checking authentication status in the controller.
+- **Angular change detection with nested subscriptions.** The queue board loaded data (confirmed in Network tab) but rendered nothing. `Map.set()` doesn't trigger re-render because Angular detects reference changes, not mutations. Fixed by switching to plain objects with spread operator (`{ ...obj }`) and using `ChangeDetectorRef.detectChanges()` to force re-render after nested HTTP responses.
+- **CSS class binding overriding all classes.** Chat bubbles disappeared because `[class]="msg.role"` replaced every CSS class on the element. Changed to `[class.user]="msg.role === 'user'"` which adds the class without removing others.
 
 My rough build diary is in [docs/every_step.md](docs/every_step.md). It's messy, written as I went.
 
@@ -243,9 +265,11 @@ My rough build diary is in [docs/every_step.md](docs/every_step.md). It's messy,
 
 The app is deployed on AWS and accessible at:
 
-**http://65.0.99.240** — login with `admin` / `admin123`
+**http://65.0.99.240** — the public landing page loads first (chatbot + queue board). Click "Staff Login" and use `admin` / `admin123`.
 
 Backend (Spring Boot) and frontend (Angular) both run on a single EC2 `t3.micro` instance in Mumbai (`ap-south-1`). Nginx serves the Angular build and reverse-proxies `/api/` requests to the Spring Boot backend. Redis, Kafka, Prometheus and Grafana are not on the live instance (too heavy for 1 GB RAM), but the backend gracefully handles their absence — APIs work fine, alerts fall back to `@Async`, and the health endpoint reports UP with those checks disabled.
+
+HTTPS is available via Cloudflare Quick Tunnel (`cloudflared tunnel --url http://localhost:80`), which provides a temporary `trycloudflare.com` URL. The URL changes on each tunnel restart.
 
 ## Deployment
 
@@ -268,3 +292,4 @@ These run on minikube locally or any managed Kubernetes cluster (EKS, GKE).
 - Hospitals are created with SQL. There's no UI for that.
 - Tables come from Hibernate's `ddl-auto=update`. A real project would use migrations (Flyway).
 - Alerts are processed by a Kafka consumer but only printed to the console, not sent as real SMS or email.
+- The chatbot doesn't maintain conversation history across page refreshes — each visit starts fresh.
