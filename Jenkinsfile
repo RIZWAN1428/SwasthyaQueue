@@ -4,7 +4,7 @@ pipeline{
     agent any
 
     environment{
-        JAVA_HOME = tool('JDK-21')
+        JAVA_HOME = tool('JDK-17')
         DOCKER_IMAGE = 'swasthyaqueue-backend'
         DOCKER_TAG = "${BUILD_NUMBER}"
     }

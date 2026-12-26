@@ -50,7 +50,7 @@ Alerts originally used `@Async` — a background thread that pretended to send a
 
 | Part | What I used |
 |------|-------------|
-| Backend | Java 21, Spring Boot 4, Spring Data JPA (Hibernate), Spring Security |
+| Backend | Java 17, Spring Boot 4, Spring Data JPA (Hibernate), Spring Security |
 | Auth | JWT (jjwt), BCrypt password hashing |
 | Database | PostgreSQL (pgvector) |
 | Cache | Redis |
@@ -144,7 +144,7 @@ docs/
 
 ## Running it locally
 
-You need Java 21, Node 20+, and Docker.
+You need Java 17, Node 20+, and Docker.
 
 **1. Start all services with Docker Compose**
 
@@ -273,13 +273,13 @@ HTTPS is available via Cloudflare Quick Tunnel (`cloudflared tunnel --url http:/
 
 ## Deployment
 
-**AWS EC2 (live).** Amazon Linux 2023, Java 21 (Corretto), PostgreSQL 16, nginx. The backend jar runs as a background process with a custom `application-ec2.properties` that disables Kafka and Redis health checks. Nginx handles routing: static files for Angular, reverse proxy for the API.
+**AWS EC2 (live).** Amazon Linux 2023, Java (Corretto), PostgreSQL 16, nginx. The backend jar runs as a background process with a custom `application-ec2.properties` that disables Kafka and Redis health checks. Nginx handles routing: static files for Angular, reverse proxy for the API.
 
 **Kubernetes (manifests ready).** The `k8s/` folder has production-ready manifests for the full stack:
 - `deployment.yaml` — 2 replicas, readiness/liveness probes on `/actuator/health`, resource limits (256Mi–512Mi RAM, 250m–500m CPU)
 - `service.yaml` — NodePort on 30080
 - `configmap.yaml` — service hostnames (Postgres, Kafka, Redis) as environment variables
-- `secret.yaml` — database credentials and JWT secret (base64-encoded)
+- `secret.example.yaml` — template for the database credentials and JWT secret. Copy it to `secret.yaml` (git-ignored) and fill in your own values
 
 These run on minikube locally or any managed Kubernetes cluster (EKS, GKE).
 
