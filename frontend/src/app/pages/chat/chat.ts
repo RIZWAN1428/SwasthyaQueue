@@ -61,7 +61,7 @@ export class Chat implements AfterViewChecked {
         
         this.loading.set(true);
 
-        this.http.post<{ reply: string }>('http://localhost:5000/chat', { message: text })
+        this.http.post<{ reply: string }>(`${environment.apiUrl}/api/chat`, { message: text })
             .subscribe({
                 next: (res) => {
                 this.messages.update(msgs => [...msgs, { role: 'bot', text: res.reply }]);

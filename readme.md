@@ -138,7 +138,7 @@ docs/
 | GET | `/api/queue-tokens/department/{id}/all` | public |
 | GET | `/api/dashboard` | STAFF, ADMIN |
 | POST | `/api/triage` | STAFF |
-| POST | `/chat` | public (Python service, port 5000) |
+| POST | `/api/chat` | public (forwarded to the Python service) |
 | GET | `/actuator/prometheus` | public |
 | GET | `/actuator/health` | public |
 
@@ -204,7 +204,7 @@ pip install -r requirements.txt
 uvicorn main:app --port 5000
 ```
 
-This powers the triage assistant, OCR, RAG, and the patient chatbot.
+This powers the triage assistant, OCR, RAG, and the patient chatbot. The browser never calls it directly: Spring Boot forwards requests to it. If it runs somewhere else, set `OCR_SERVICE_URL` for the backend.
 
 **6. Run the frontend**
 

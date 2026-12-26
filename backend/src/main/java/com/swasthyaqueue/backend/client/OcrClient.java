@@ -142,4 +142,18 @@ public class OcrClient {
             }
         }   
 
+        //Patient chatbot
+        public Map<String, Object> chat(String message){
+            try{
+                return restClient.post()
+                .uri("/chat")
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(Map.of("message", message))
+                .retrieve()
+                .body(Map.class);
+            }catch(RestClientException e){
+                throw new IllegalStateException("The chat assistant is not available right now.", e);
+            }
+        }
+
 }
