@@ -1,14 +1,25 @@
 from fastapi import FastAPI, File, HTTPException, UploadFile, Request
 from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel
-from rag import embed_and_store, search
 from generate import answer
 import generate
 from chatbot import assistant
 from langchain_core.messages import HumanMessage, AIMessage
 from fastapi.middleware.cors import CORSMiddleware
 
-from extract import extract_pages
+#The OCR and embedding models are large, so they load on first use.
+#Chat and triage can then run on a small server without them.
+def extract_pages(data, name):
+    from extract import extract_pages as run
+    return run(data, name)
+
+def embed_and_store(*args):
+    from rag import embed_and_store as run
+    return run(*args)
+
+def search(*args):
+    from rag import search as run
+    return run(*args)
 
 app = FastAPI(title="SwasthyaQueue OCR Service") #it creates the web application, the python counterpart for spring app.
 

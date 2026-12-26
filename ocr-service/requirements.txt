@@ -1,11 +1,9 @@
-fastapi
-uvicorn
-python-dotenv
-groq
-httpx
-rapidocr-onnxruntime
+-r requirements-chat.txt
+# Document OCR and search
+numpy
+Pillow
+pymupdf
+rapidocr
+onnxruntime
 sentence-transformers
 psycopg2-binary
-langchain-groq
-langgraph
-langchain-core

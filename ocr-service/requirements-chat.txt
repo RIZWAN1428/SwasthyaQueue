@@ -1,0 +1,10 @@
+# Enough for the chatbot and triage. Use this on small servers (1 GB RAM).
+fastapi
+uvicorn
+python-dotenv
+python-multipart
+groq
+httpx
+langchain-groq
+langgraph
+langchain-core
