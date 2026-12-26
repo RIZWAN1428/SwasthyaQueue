@@ -116,7 +116,7 @@ public class QueueTokenService {
     private double calculatePriorityScore(QueueToken token){
         long minutesWaited = Duration.between(token.getArrivalTimestamp(), LocalDateTime.now()).toMinutes();
 
-        return (token.getSeverityScore() * SEVERITY_WEIGHT) + (minutesWaited + AGING_WEIGHT);
+        return (token.getSeverityScore() * SEVERITY_WEIGHT) + (minutesWaited * AGING_WEIGHT);
     }
     
     //Get all tokens for department

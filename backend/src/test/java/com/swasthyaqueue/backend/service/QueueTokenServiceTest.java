@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
+import java.time.LocalDateTime;
 import java.util.Optional;
 
 import org.junit.jupiter.api.AfterEach;
@@ -13,11 +14,15 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.data.redis.core.ValueOperations;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import com.swasthyaqueue.backend.entity.QueueToken;
 import com.swasthyaqueue.backend.entity.TokenStatus;
+import com.swasthyaqueue.backend.repository.DepartmentRepository;
 import com.swasthyaqueue.backend.repository.QueueTokenRepository;
 import java.util.ArrayList;
 import java.util.List;
@@ -27,6 +32,15 @@ class QueueTokenServiceTest {
 
     @Mock
     private QueueTokenRepository queueTokenRepository;
+
+    @Mock
+    private DepartmentRepository departmentRepository;
+
+    @Mock
+    private RedisTemplate<String, Object> redisTemplate;
+
+    @Mock
+    private ValueOperations<String, Object> valueOperations;
 
     @InjectMocks
     private QueueTokenService queueTokenService;
@@ -78,6 +92,43 @@ class QueueTokenServiceTest {
                 () -> queueTokenService.completeToken(1L));
 
         verify(queueTokenRepository, never()).save(any(QueueToken.class));
+    }
+
+    private QueueToken tokenWaitingFor(int severity, String number, int minutes) {
+        QueueToken token = new QueueToken(null, null, severity, number, 1L);
+        ReflectionTestUtils.setField(token, "arrivalTimestamp", LocalDateTime.now().minusMinutes(minutes));
+        return token;
+    }
+
+    private List<QueueToken> sortedQueue(QueueToken... tokens) {
+        Department department = new Department("Consultation", 1L);
+        when(departmentRepository.findById(1L)).thenReturn(Optional.of(department));
+        when(queueTokenRepository.findByDepartment(department)).thenReturn(List.of(tokens));
+        when(redisTemplate.opsForValue()).thenReturn(valueOperations);
+        return queueTokenService.getAllTokensForDepartment(1L);
+    }
+
+    @Test
+    void priority_mildPatientWaitingAnHour_doesNotPassNewCriticalPatient() {
+        QueueToken mild = tokenWaitingFor(1, "MILD", 60);
+        QueueToken critical = tokenWaitingFor(5, "CRITICAL", 0);
+
+        List<QueueToken> queue = sortedQueue(mild, critical);
+
+        assertEquals("CRITICAL", queue.get(0).getTokenNumber());
+        //severity x 10 + minutes waited x 0.3
+        assertEquals(50.0, critical.getPriorityScore(), 0.001);
+        assertEquals(28.0, mild.getPriorityScore(), 0.001);
+    }
+
+    @Test
+    void priority_longWait_stillMovesPatientUp() {
+        QueueToken justArrived = tokenWaitingFor(3, "NEW", 0);
+        QueueToken waitedLong = tokenWaitingFor(2, "WAITED", 40);
+
+        List<QueueToken> queue = sortedQueue(justArrived, waitedLong);
+
+        assertEquals("WAITED", queue.get(0).getTokenNumber());
     }
 
     private List<QueueToken> waitingTokens(int count){
