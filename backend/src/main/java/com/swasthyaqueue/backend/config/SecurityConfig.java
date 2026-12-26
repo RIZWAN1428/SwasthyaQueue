@@ -2,6 +2,7 @@ package com.swasthyaqueue.backend.config;
 
 import java.util.List;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -22,6 +23,10 @@ import com.swasthyaqueue.backend.security.JwtAuthFilter;
 
 @Configuration 
 public class SecurityConfig {
+
+    //Comma-separated. Set cors.allowed-origins on a server that is reached by another address.
+    @Value("${cors.allowed-origins:http://localhost:4200}")
+    private List<String> allowedOrigins;
     
     @Bean 
     //PasswordEncoder - Interface
@@ -67,7 +72,7 @@ public class SecurityConfig {
     @Bean 
     public CorsConfigurationSource corsConfigurationSource(){
         CorsConfiguration configuration = new CorsConfiguration();
-        configuration.setAllowedOrigins(List.of("http://localhost:4200"));
+        configuration.setAllowedOrigins(allowedOrigins);
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT",  "DELETE"));
         configuration.setAllowedHeaders(List.of("*"));
 
