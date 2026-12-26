@@ -1,6 +1,7 @@
 import { Component, inject, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
+import { environment } from '../../../environments/environment';
 
 interface Department {
   id: number;
@@ -40,12 +41,12 @@ export class QueueBoard implements OnInit, OnDestroy {
   }
 
   loadData() {
-    this.http.get<Department[]>('http://localhost:8080/api/departments').subscribe({
+    this.http.get<Department[]>(`${environment.apiUrl}/api/departments`).subscribe({
       next: (depts) => {
         this.departments = [...depts];
         this.cdr.detectChanges();
         depts.forEach(d => {
-          this.http.get<QueueToken[]>(`http://localhost:8080/api/queue-tokens/department/${d.id}`).subscribe({
+          this.http.get<QueueToken[]>(`${environment.apiUrl}/api/queue-tokens/department/${d.id}`).subscribe({
             next: (tokens) => {
               this.tokensByDept = { ...this.tokensByDept, [d.id]: tokens.filter(t => t.status === 'WAITING') };
               this.cdr.detectChanges();
