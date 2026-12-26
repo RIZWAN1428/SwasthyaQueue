@@ -20,3 +20,5 @@ frontend/dist/
 ocr-service/.venv/
 __pycache__/
 ocr-service/.env
+
+.claude/
