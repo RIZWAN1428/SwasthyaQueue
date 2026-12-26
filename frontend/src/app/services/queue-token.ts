@@ -48,7 +48,7 @@ export class QueueToken {
   //triage method
   triage(symptoms: string, departments: string[]){
     return this.http.post<{department: string; severity: number; reason: string}>(
-      '${environment.apiUrl}/api/triage', {symptoms, departments}
+      `${environment.apiUrl}/api/triage`, {symptoms, departments}
     );
   }
 }
