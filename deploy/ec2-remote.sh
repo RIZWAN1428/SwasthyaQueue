@@ -16,8 +16,13 @@ git fetch -q origin
 git reset -q --hard origin/main
 if [ -f "$BACKUP/root.env" ]; then cp -p "$BACKUP/root.env" .env; fi
 
+set_default() { grep -q "^$1=" "$PROPS" || printf '\n%s=%s\n' "$1" "$2" >> "$PROPS"; }
 # The site is reached by IP and by changing tunnel addresses. Login uses a token, not cookies.
-grep -q '^cors.allowed-origins=' "$PROPS" || printf '\ncors.allowed-origins=*\n' >> "$PROPS"
+set_default cors.allowed-origins '*'
+# There is no Kafka here: do not keep retrying it, which fills the disk with logs.
+set_default spring.kafka.listener.auto-startup false
+set_default spring.kafka.producer.properties.max.block.ms 200
+set_default logging.level.org.apache.kafka ERROR
 
 # --- AI service: starts only once ocr-service/.env (GROQ_API_KEY) exists ---
 command -v python3.11 >/dev/null || sudo dnf install -y -q python3.11

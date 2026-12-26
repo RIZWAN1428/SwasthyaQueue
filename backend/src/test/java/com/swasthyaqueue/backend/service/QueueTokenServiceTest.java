@@ -14,6 +14,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.redis.RedisConnectionFailureException;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.core.ValueOperations;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -129,6 +130,18 @@ class QueueTokenServiceTest {
         List<QueueToken> queue = sortedQueue(justArrived, waitedLong);
 
         assertEquals("WAITED", queue.get(0).getTokenNumber());
+    }
+
+    @Test
+    void queue_stillWorksAndSorts_whenRedisIsDown() {
+        QueueToken mild = tokenWaitingFor(1, "MILD", 0);
+        QueueToken critical = tokenWaitingFor(5, "CRITICAL", 0);
+        doThrow(new RedisConnectionFailureException("down")).when(valueOperations).set(any(), any());
+
+        List<QueueToken> queue = sortedQueue(mild, critical);
+
+        assertEquals("CRITICAL", queue.get(0).getTokenNumber());
+        assertEquals(10.0, mild.getPriorityScore(), 0.001);
     }
 
     private List<QueueToken> waitingTokens(int count){

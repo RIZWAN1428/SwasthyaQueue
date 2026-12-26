@@ -8,6 +8,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataAccessException;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -156,7 +157,12 @@ public class QueueTokenService {
         for(QueueToken token : allWaitingTokens){
 
             String redisKey = buildRedisKey(token.getId());
-            Object cachedScore = redisTemplate.opsForValue().get(redisKey);
+            Object cachedScore;
+            try{
+                cachedScore = redisTemplate.opsForValue().get(redisKey);
+            }catch(DataAccessException e){
+                return; //Redis is not running, so there is nothing to copy
+            }
             
             //maybe queue was never view since the token was created
             if(cachedScore != null){
@@ -228,7 +234,14 @@ public class QueueTokenService {
     for (QueueToken token : waitingTokens) {
         double score = calculatePriorityScore(token);
         token.setPriorityScore(score);
-        redisTemplate.opsForValue().set(buildRedisKey(token.getId()), String.valueOf(score));
+    }
+    //Redis is only a cache here. The live server runs without it, and the queue must still work.
+    try{
+        for (QueueToken token : waitingTokens) {
+            redisTemplate.opsForValue().set(buildRedisKey(token.getId()), String.valueOf(token.getPriorityScore()));
+        }
+    }catch(DataAccessException e){
+        //scores are already set on the tokens
     }
     waitingTokens.sort((a, b) -> Double.compare(b.getPriorityScore(), a.getPriorityScore()));
 }
